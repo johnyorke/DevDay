@@ -90,10 +90,13 @@ struct ContentView: View {
                 store.flushPendingSave()
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await store.refreshConfigured() }
+        }
         .task {
             await store.refreshConfigured()
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(300))
+                try? await Task.sleep(for: .seconds(60))
                 guard !Task.isCancelled else { break }
                 await store.refreshConfigured()
             }

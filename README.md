@@ -24,7 +24,7 @@ Built with SwiftUI, targeting macOS 27.2.
   - GitHub: review requests, own open PRs, check runs/statuses, review comments/reviews, commits, and open/merged state.
   - Linear: issues assigned to the viewer that are not completed/canceled.
   - Slack: waiting DMs and @-mentions via `search.messages`; thread rendering via `conversations.replies`.
-- **Background refresh** every five minutes plus manual refresh (⌘R).
+- **Background refresh** every minute, whenever the app becomes focused, plus manual refresh (⌘R).
 
 ## Build and run
 
