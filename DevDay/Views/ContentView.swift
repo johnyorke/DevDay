@@ -156,9 +156,11 @@ struct ContentView: View {
         } else {
             List(selection: selectionBinding) {
                 ForEach(store.activeItems) { item in
-                    ItemRow(item: item)
-                        .tag(item.id)
-                        .contextMenu { contextMenu(for: item) }
+                    ItemRow(item: item) {
+                        store.completeItem(id: item.id)
+                    }
+                    .tag(item.id)
+                    .contextMenu { contextMenu(for: item) }
                 }
                 .onMove { offsets, destination in
                     store.moveActiveItems(from: offsets, to: destination)

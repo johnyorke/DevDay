@@ -75,9 +75,28 @@ struct WaitingBadge: View {
 
 struct ItemRow: View {
     let item: Item
+    var onComplete: (() -> Void)? = nil
+
+    @State private var isHoveringTick = false
 
     var body: some View {
         HStack(spacing: 8) {
+            if let onComplete {
+                Button(action: onComplete) {
+                    Image(systemName: isHoveringTick ? "checkmark.circle.fill" : "checkmark.circle")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isHoveringTick ? Color.accentColor : Color.secondary.opacity(0.75))
+                        .frame(width: 20, height: 20)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .onHover { hovering in
+                    isHoveringTick = hovering
+                }
+                .help("Mark Complete")
+                .accessibilityLabel("Mark Complete")
+            }
+
             SourceIconView(item: item)
 
             Text(item.title)
