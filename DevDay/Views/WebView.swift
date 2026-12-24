@@ -58,6 +58,21 @@ struct WebView: NSViewRepresentable {
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             parent.isLoading = false
         }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            if let url = navigationAction.request.url {
+                let scheme = url.scheme?.lowercased() ?? ""
+                if scheme == "linear" || LinkPolicy.isBlocked(url) {
+                    decisionHandler(.cancel)
+                    return
+                }
+                if !scheme.isEmpty && !["http", "https", "about", "data", "blob", "javascript"].contains(scheme) {
+                    decisionHandler(.cancel)
+                    return
+                }
+            }
+            decisionHandler(.allow)
+        }
     }
 }
 
@@ -69,8 +84,11 @@ struct WebPane: View {
     @State private var isLoading = true
 
     private var isWebURL: Bool {
-        guard let scheme = url.scheme?.lowercased() else { return false }
-        return scheme == "http" || scheme == "https"
+        LinkPolicy.isWebURL(url)
+    }
+
+    private var isBlockedLink: Bool {
+        LinkPolicy.isBlocked(url)
     }
 
     var body: some View {
@@ -89,13 +107,15 @@ struct WebPane: View {
                     ProgressView()
                         .controlSize(.small)
                 }
-                Button {
-                    if isWebURL { reloadToken = UUID() } else { NSWorkspace.shared.open(url) }
-                } label: {
-                    Image(systemName: isWebURL ? "arrow.clockwise" : "arrow.up.right.square")
+                if !isBlockedLink {
+                    Button {
+                        if isWebURL { reloadToken = UUID() } else { NSWorkspace.shared.open(url) }
+                    } label: {
+                        Image(systemName: isWebURL ? "arrow.clockwise" : "arrow.up.right.square")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(isWebURL ? "Reload" : "Open")
                 }
-                .buttonStyle(.borderless)
-                .help(isWebURL ? "Reload" : "Open")
 
                 if isWebURL {
                     Button {
@@ -112,16 +132,20 @@ struct WebPane: View {
 
             Divider()
 
-            if isWebURL {
+            if isBlockedLink {
+                ContentUnavailableView {
+                    Label("Linear Link Not Opened", systemImage: "link.badge.plus")
+                } description: {
+                    Text("\(url.absoluteString)\n\nLinear links are not opened by DevDay to avoid the system App Store search prompt.")
+                }
+            } else if isWebURL {
                 WebView(url: url, reloadToken: reloadToken, isLoading: $isLoading)
                     .background(Color(nsColor: .windowBackgroundColor))
             } else {
                 ContentUnavailableView {
                     Label("Can’t Preview This Link", systemImage: "link")
                 } description: {
-                    Text(url.absoluteString)
-                } actions: {
-                    Button("Open Link") { NSWorkspace.shared.open(url) }
+                    Text("\(url.absoluteString)\n\nOnly web links (http or https) can be previewed here.")
                 }
             }
         }

@@ -11,7 +11,8 @@ Built with SwiftUI, targeting macOS 27.2.
 - **Drag to reorder**: dropping a row asks whether to update its due date to match the new position.
 - **Completion and auto-resolving**: toolbar/context-menu/Cmd-↩ completion, undo toast, permanent Completed view with timestamps, restore, and auto-resolution for submitted reviews, merged/closed PRs, resolved Linear issues, and answered Slack DMs.
 - **Detail pane**:
-  - GitHub, Linear, and manual URLs load in an embedded `WKWebView`.
+  - GitHub and manual URLs load in an embedded `WKWebView`.
+  - Linear issues render natively from the issue title/description; Linear URLs (`linear://` and `linear.app`) are never opened, to avoid triggering the system App Store search prompt.
   - Slack messages and threads render natively from the API with an “Open in Slack” button.
   - Manual items without a URL get a notes editor; manual items can be edited.
 - **Manual to-dos** with title, optional due date, notes, URL, and source label.

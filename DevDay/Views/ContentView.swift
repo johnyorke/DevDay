@@ -203,7 +203,7 @@ struct ContentView: View {
                 editingItem = item
             }
         }
-        if let url = item.url {
+        if let url = item.url, item.source != .linear, LinkPolicy.canOpenExternally(url) {
             Divider()
             Button("Open in Browser") {
                 NSWorkspace.shared.open(url)
@@ -301,6 +301,8 @@ struct ItemDetailView: View {
     private var detailContent: some View {
         if item.source == .slack, let reference = item.slack {
             SlackDetailView(item: item, reference: reference)
+        } else if item.source == .linear {
+            LinearDetailView(item: item)
         } else if item.source == .manual {
             if let url = item.url {
                 WebPane(url: url, title: item.title)
@@ -354,4 +356,46 @@ struct ItemDetailView: View {
 #Preview {
     ContentView()
         .environment(AppStore.preview)
+}
+
+struct LinearDetailView: View {
+    let item: Item
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top, spacing: 10) {
+                    SourceIconView(item: item)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.title)
+                            .font(.title3.weight(.semibold))
+                            .textSelection(.enabled)
+                        HStack(spacing: 10) {
+                            Text("Linear")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if let dueDate = item.dueDate {
+                                Label(DateUtils.relativeDueLabel(dueDate), systemImage: "calendar")
+                                    .font(.caption)
+                                    .foregroundStyle(item.isDueToday ? Color.accentColor : .secondary)
+                            }
+                        }
+                    }
+                }
+
+                Divider()
+
+                if let notes = item.notes, !notes.isEmpty {
+                    Text(notes)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("No description.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
 }

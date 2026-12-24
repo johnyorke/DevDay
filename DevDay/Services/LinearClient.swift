@@ -61,14 +61,16 @@ struct LinearClient {
             let displayTitle = identifier.isEmpty ? title : "\(identifier) · \(title)"
             let dueDate = (node["dueDate"] as? String).flatMap { DateParser.parse($0) }
             let createdAt = DateUtils.parseISO8601(node["createdAt"] as? String) ?? .now
-            let url = (node["url"] as? String).flatMap(URL.init(string:))
+            // Deliberately do not store or open Linear's URL: opening it can
+            // trigger the system App Store search prompt. The detail pane renders
+            // the issue title and description natively instead.
             return RemoteItem(
                 source: .linear,
                 kind: .linearIssue,
                 externalID: "linear:\(id)",
                 title: displayTitle,
                 dueDate: dueDate,
-                url: url,
+                url: nil,
                 notes: node["description"] as? String,
                 createdAt: createdAt,
                 blocksOthers: false,
